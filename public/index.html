@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shopy</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --teal: #2dd4bf;
+    --teal-dark: #0d9488;
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface2: #263348;
+    --border: rgba(255,255,255,0.08);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #f59e0b;
+    --danger: #f87171;
+    --success: #4ade80;
+  }
+
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* HEADER */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.4rem; color: var(--teal); letter-spacing: -0.5px; }
+  .logo span { color: var(--text); }
+  .header-right { display: flex; align-items: center; gap: 1rem; }
+  .api-badge {
+    background: rgba(45,212,191,0.1);
+    border: 1px solid rgba(45,212,191,0.3);
+    color: var(--teal);
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.05em;
+  }
+  .cart-btn {
+    background: var(--teal); color: #0f172a; border: none;
+    padding: 0.5rem 1.2rem; border-radius: 8px;
+    font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 0.9rem;
+    cursor: pointer; display: flex; align-items: center; gap: 8px; transition: background 0.2s;
+  }
+  .cart-btn:hover { background: var(--teal-dark); color: #fff; }
+  .cart-count {
+    background: var(--accent); color: #0f172a; border-radius: 50%;
+    width: 20px; height: 20px; display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; font-weight: 700;
+  }
+
+  /* LAYOUT */
+  .layout {
+    display: grid; grid-template-columns: 1fr 360px; gap: 2rem;
+    max-width: 1300px; margin: 0 auto; padding: 2rem;
+  }
+
+  /* FILTER BAR */
+  .filter-bar {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 1.25rem 1.5rem; margin-bottom: 1.5rem;
+    display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;
+  }
+  .filter-bar label { font-size: 0.8rem; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; margin-right: 0.25rem; }
+  .filter-bar select, .filter-bar input {
+    background: var(--surface2); border: 1px solid var(--border); color: var(--text);
+    padding: 0.4rem 0.8rem; border-radius: 8px; font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem; outline: none; transition: border-color 0.2s;
+  }
+  .filter-bar select:focus, .filter-bar input:focus { border-color: var(--teal); }
+  .filter-bar input { width: 100px; }
+  .filter-group { display: flex; align-items: center; gap: 0.5rem; }
+  .filter-tag { background: rgba(45,212,191,0.12); color: var(--teal); border: 1px solid rgba(45,212,191,0.3); border-radius: 20px; padding: 0.25rem 0.75rem; font-size: 0.8rem; font-weight: 500; }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.1rem;
+    color: var(--text); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;
+  }
+  .section-title .badge { background: var(--teal); color: #0f172a; border-radius: 6px; padding: 2px 8px; font-size: 0.75rem; font-weight: 700; }
+
+  /* PRODUCT GRID */
+  .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+  .product-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 1.25rem;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .product-card:hover { border-color: var(--teal); transform: translateY(-2px); }
+  .product-card.out-of-stock { opacity: 0.55; }
+  .product-icon { font-size: 2rem; margin-bottom: 0.75rem; display: block; }
+  .product-name { font-family: 'Syne', sans-serif; font-weight: 600; font-size: 1rem; margin-bottom: 0.25rem; }
+  .product-category { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.75rem; }
+  .product-price { font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 700; color: var(--accent); margin-bottom: 0.75rem; }
+  .product-price span { font-size: 0.75rem; font-weight: 400; color: var(--muted); }
+  .stock-badge { display: inline-block; font-size: 0.7rem; font-weight: 600; padding: 2px 8px; border-radius: 20px; margin-bottom: 0.75rem; }
+  .in-stock { background: rgba(74,222,128,0.12); color: var(--success); border: 1px solid rgba(74,222,128,0.3); }
+  .out-stock { background: rgba(248,113,113,0.12); color: var(--danger); border: 1px solid rgba(248,113,113,0.3); }
+  .add-btn {
+    width: 100%; padding: 0.5rem; border-radius: 8px;
+    background: rgba(45,212,191,0.15); color: var(--teal);
+    border: 1px solid rgba(45,212,191,0.3);
+    font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 0.85rem;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .add-btn:hover:not(:disabled) { background: var(--teal); color: #0f172a; }
+  .add-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .skeleton {
+    background: linear-gradient(90deg, var(--surface) 25%, var(--surface2) 50%, var(--surface) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.2s infinite;
+    border-radius: 8px;
+    height: 16px; margin-bottom: 8px;
+  }
+  @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+  .empty-msg { grid-column: 1/-1; text-align: center; padding: 3rem; color: var(--muted); font-size: 1rem; }
+  .empty-msg span { font-size: 2.5rem; display: block; margin-bottom: 0.75rem; }
+
+  /* CART PANEL */
+  .cart-panel {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 1.5rem;
+    height: fit-content; position: sticky; top: 80px;
+  }
+  .cart-header { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.1rem; margin-bottom: 1.25rem; display: flex; align-items: center; justify-content: space-between; }
+  .clear-btn { background: none; border: 1px solid rgba(248,113,113,0.3); color: var(--danger); padding: 0.25rem 0.6rem; border-radius: 6px; font-size: 0.75rem; cursor: pointer; transition: all 0.2s; }
+  .clear-btn:hover { background: rgba(248,113,113,0.1); }
+
+  .cart-empty { text-align: center; padding: 2.5rem 1rem; color: var(--muted); }
+  .cart-empty span { font-size: 2.5rem; display: block; margin-bottom: 0.75rem; }
+
+  .cart-items { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.25rem; }
+  .cart-item {
+    display: flex; align-items: center; gap: 0.75rem;
+    background: var(--surface2); border-radius: 10px; padding: 0.75rem;
+    animation: slideIn 0.25s ease;
+  }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: translateX(0); } }
+  .cart-item-icon { font-size: 1.4rem; }
+  .cart-item-info { flex: 1; min-width: 0; }
+  .cart-item-name { font-weight: 500; font-size: 0.875rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cart-item-price { font-size: 0.8rem; color: var(--accent); font-weight: 600; }
+  .remove-btn { background: none; border: none; color: var(--muted); cursor: pointer; padding: 4px; border-radius: 4px; font-size: 0.9rem; transition: color 0.2s; line-height: 1; }
+  .remove-btn:hover { color: var(--danger); }
+
+  .divider { height: 1px; background: var(--border); margin: 1rem 0; }
+
+  .sort-btn {
+    width: 100%; background: var(--surface2); border: 1px solid var(--border); color: var(--text);
+    padding: 0.5rem; border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 0.85rem;
+    cursor: pointer; transition: border-color 0.2s; margin-bottom: 0.75rem;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .sort-btn:hover { border-color: var(--teal); color: var(--teal); }
+
+  .summary-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.875rem; margin-bottom: 0.5rem; }
+  .summary-row.muted { color: var(--muted); }
+  .summary-row.discount { color: var(--success); }
+  .summary-row.total { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.1rem; color: var(--accent); margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid var(--border); }
+  .discount-badge { background: rgba(74,222,128,0.12); color: var(--success); border: 1px solid rgba(74,222,128,0.25); border-radius: 6px; padding: 3px 8px; font-size: 0.72rem; font-weight: 600; }
+
+  .checkout-btn {
+    width: 100%; background: var(--teal); color: #0f172a; border: none;
+    padding: 0.75rem; border-radius: 10px; font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: 1rem; cursor: pointer; transition: background 0.2s, transform 0.1s; margin-top: 1rem;
+  }
+  .checkout-btn:hover { background: var(--teal-dark); color: #fff; }
+  .checkout-btn:active { transform: scale(0.98); }
+  .checkout-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* API LOG */
+  .api-log-panel { background: #0a0f1e; border: 1px solid var(--border); border-radius: 14px; padding: 1.25rem 1.5rem; margin-top: 1rem; }
+  .api-log-title { font-family: 'Syne', sans-serif; font-size: 0.8rem; font-weight: 600; color: var(--teal); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 8px; }
+  .api-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--teal); animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+  .api-log { font-family: 'Courier New', monospace; font-size: 0.78rem; line-height: 1.8; max-height: 160px; overflow-y: auto; }
+  .log-entry { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 2px; }
+  .log-method { font-weight: 700; min-width: 52px; }
+  .log-method.GET { color: #60a5fa; }
+  .log-method.POST { color: #4ade80; }
+  .log-method.DELETE { color: #f87171; }
+  .log-url { color: #94a3b8; }
+  .log-status { margin-left: auto; font-weight: 600; }
+  .log-status.ok { color: #4ade80; }
+  .log-status.err { color: #f87171; }
+
+  /* TOAST */
+  .toast { position: fixed; bottom: 1.5rem; right: 1.5rem; background: var(--surface); border: 1px solid var(--teal); color: var(--text); padding: 0.75rem 1.25rem; border-radius: 10px; font-size: 0.875rem; font-weight: 500; z-index: 999; transform: translateY(60px); opacity: 0; transition: all 0.3s ease; max-width: 300px; }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* SPINNER */
+  .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.3); border-top-color: var(--teal); border-radius: 50%; animation: spin 0.6s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } .cart-panel { position: static; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">sho<span>py</span></div>
+  <div class="header-right">
+    <span class="api-badge">⚡ API Connected</span>
+    <button class="cart-btn" onclick="scrollToCart()">
+      🛒 Cart
+      <span class="cart-count" id="cartCount">0</span>
+    </button>
+  </div>
+</header>
+
+<div class="layout">
+  <!-- LEFT -->
+  <div>
+    <div class="filter-bar">
+      <div class="filter-group">
+        <label>Category</label>
+        <select id="filterCategory" onchange="applyFilter()">
+          <option value="all">All</option>
+          <option value="Electronics">Electronics</option>
+          <option value="Clothing">Clothing</option>
+          <option value="Books">Books</option>
+          <option value="Home">Home</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Max ₹</label>
+        <input type="number" id="filterPrice" placeholder="Any" min="0" oninput="applyFilter()">
+      </div>
+      <span class="filter-tag" id="filterStatus">Loading...</span>
+    </div>
+
+    <div class="section-title">
+      Product Catalog
+      <span class="badge" id="catalogCount">–</span>
+    </div>
+    <div class="product-grid" id="productGrid">
+      <!-- skeleton loading -->
+      ${[1,2,3,4,5].map(() => `
+        <div class="product-card">
+          <div class="skeleton" style="width:48px;height:48px;border-radius:8px;margin-bottom:12px;"></div>
+          <div class="skeleton" style="width:80%;"></div>
+          <div class="skeleton" style="width:50%;height:12px;"></div>
+          <div class="skeleton" style="width:60%;height:20px;margin-top:4px;"></div>
+          <div class="skeleton" style="width:100%;height:32px;margin-top:8px;border-radius:8px;"></div>
+        </div>
+      `).join('')}
+    </div>
+
+    <!-- API LOG -->
+    <div class="api-log-panel">
+      <div class="api-log-title"><span class="api-dot"></span> API Request Log</div>
+      <div class="api-log" id="apiLog">
+        <div class="log-entry"><span class="log-method GET">GET</span><span class="log-url">/api/products — fetching catalog...</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Cart -->
+  <div>
+    <div class="cart-panel" id="cartPanel">
+      <div class="cart-header">
+        🛒 Your Cart
+        <button class="clear-btn" onclick="clearCart()">Clear all</button>
+      </div>
+      <div id="cartContent">
+        <div class="cart-empty"><span>🛍️</span>Your cart is empty.<br>Add some products!</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = '';  // same origin — empty string means relative URLs
+
+// ─────────────────────────────────────────────
+// ALL PRODUCTS (loaded from API)
+// ─────────────────────────────────────────────
+let allProducts = [];
+
+// ─────────────────────────────────────────────
+// API HELPERS
+// ─────────────────────────────────────────────
+const apiLog = [];
+
+const logAPI = (method, url, status) => {
+  apiLog.push({ method, url, status });
+  if (apiLog.length > 20) apiLog.shift();
+  const el = document.getElementById('apiLog');
+  el.innerHTML = apiLog.map(e => `
+    <div class="log-entry">
+      <span class="log-method ${e.method}">${e.method}</span>
+      <span class="log-url">${e.url}</span>
+      <span class="log-status ${e.status < 300 ? 'ok' : 'err'}">${e.status}</span>
+    </div>
+  `).join('');
+  el.scrollTop = el.scrollHeight;
+};
+
+const apiFetch = async (url, options = {}) => {
+  const method = options.method || 'GET';
+  try {
+    const res = await fetch(API + url, {
+      headers: { 'Content-Type': 'application/json' },
+      ...options,
+    });
+    const data = await res.json();
+    logAPI(method, url, res.status);
+    return { ok: res.ok, status: res.status, data };
+  } catch (err) {
+    logAPI(method, url, 'ERR');
+    return { ok: false, status: 0, data: { message: 'Network error' } };
+  }
+};
+
+// ─────────────────────────────────────────────
+// LOAD PRODUCTS
+// ─────────────────────────────────────────────
+const loadProducts = async () => {
+  const { ok, data } = await apiFetch('/api/products');
+  if (ok) {
+    allProducts = data.products;
+    renderProducts(allProducts);
+    document.getElementById('filterStatus').textContent = `All ${allProducts.length} products`;
+    document.getElementById('catalogCount').textContent = allProducts.length;
+  } else {
+    document.getElementById('productGrid').innerHTML = `<div class="empty-msg"><span>⚠️</span>Could not load products.<br>Make sure the server is running.</div>`;
+  }
+};
+
+// ─────────────────────────────────────────────
+// RENDER PRODUCTS
+// ─────────────────────────────────────────────
+const renderProducts = (list) => {
+  const grid = document.getElementById('productGrid');
+  if (list.length === 0) {
+    grid.innerHTML = `<div class="empty-msg"><span>🔍</span>No products match your filters.</div>`;
+    return;
+  }
+  grid.innerHTML = list.map(p => `
+    <div class="product-card ${!p.inStock ? 'out-of-stock' : ''}">
+      <span class="product-icon">${p.icon}</span>
+      <div class="product-name">${p.name}</div>
+      <div class="product-category">${p.category}</div>
+      <div class="product-price">₹${p.price.toLocaleString('en-IN')} <span>INR</span></div>
+      <span class="stock-badge ${p.inStock ? 'in-stock' : 'out-stock'}">${p.inStock ? '✓ In Stock' : '✗ Out of Stock'}</span>
+      <button class="add-btn" id="addBtn-${p.id}" onclick="addToCart(${p.id})" ${!p.inStock ? 'disabled' : ''}>
+        ${p.inStock ? '+ Add to Cart' : 'Unavailable'}
+      </button>
+    </div>
+  `).join('');
+};
+
+// ─────────────────────────────────────────────
+// ADD TO CART — calls POST /api/cart
+// ─────────────────────────────────────────────
+const addToCart = async (productId) => {
+  const btn = document.getElementById(`addBtn-${productId}`);
+  if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>'; }
+
+  const { ok, data } = await apiFetch('/api/cart', {
+    method: 'POST',
+    body: JSON.stringify({ productId }),
+  });
+
+  if (ok) {
+    showToast(`✅ ${data.cart[data.cart.length - 1].name} added!`);
+    renderCart(data.cart);
+  } else {
+    showToast(`❌ ${data.message}`);
+    if (btn) { btn.disabled = false; btn.innerHTML = '+ Add to Cart'; }
+  }
+};
+
+// ─────────────────────────────────────────────
+// REMOVE FROM CART — calls DELETE /api/cart/:id
+// ─────────────────────────────────────────────
+const removeFromCart = async (id) => {
+  const { ok, data } = await apiFetch(`/api/cart/${id}`, { method: 'DELETE' });
+  if (ok) {
+    showToast(`🗑️ ${data.removedItem.name} removed`);
+    renderCart(data.cart);
+  } else {
+    showToast(`❌ ${data.message}`);
+  }
+};
+
+// ─────────────────────────────────────────────
+// CLEAR CART — calls DELETE /api/cart
+// ─────────────────────────────────────────────
+const clearCart = async () => {
+  const { ok, data } = await apiFetch('/api/cart', { method: 'DELETE' });
+  if (ok) {
+    showToast('🗑️ Cart cleared');
+    renderCart([]);
+  }
+};
+
+// ─────────────────────────────────────────────
+// GET CART TOTAL — calls GET /api/cart/total
+// ─────────────────────────────────────────────
+const getCartTotal = async () => {
+  const { ok, data } = await apiFetch('/api/cart/total');
+  return ok ? data : null;
+};
+
+// ─────────────────────────────────────────────
+// RENDER CART
+// ─────────────────────────────────────────────
+const renderCart = async (cartItems) => {
+  const container = document.getElementById('cartContent');
+  document.getElementById('cartCount').textContent = cartItems.length;
+
+  // Re-enable all add buttons
+  allProducts.forEach(p => {
+    const btn = document.getElementById(`addBtn-${p.id}`);
+    if (btn && p.inStock) {
+      const inCart = cartItems.find(c => c.id === p.id);
+      btn.disabled = !!inCart;
+      btn.innerHTML = inCart ? '✓ In Cart' : '+ Add to Cart';
+    }
+  });
+
+  if (cartItems.length === 0) {
+    container.innerHTML = `<div class="cart-empty"><span>🛍️</span>Your cart is empty.<br>Add some products!</div>`;
+    return;
+  }
+
+  const summary = await getCartTotal();
+  if (!summary) return;
+
+  const itemsHTML = cartItems.map(item => `
+    <div class="cart-item">
+      <span class="cart-item-icon">${item.icon}</span>
+      <div class="cart-item-info">
+        <div class="cart-item-name">${item.name}</div>
+        <div class="cart-item-price">₹${item.price.toLocaleString('en-IN')}</div>
+      </div>
+      <button class="remove-btn" onclick="removeFromCart(${item.id})" title="Remove">✕</button>
+    </div>
+  `).join('');
+
+  container.innerHTML = `
+    <div class="cart-items">${itemsHTML}</div>
+    <button class="sort-btn" onclick="sortCart()">↑↓ Sort by price (low → high)</button>
+    <div class="divider"></div>
+    <div class="summary-row muted">
+      <span>${summary.itemCount} item${summary.itemCount > 1 ? 's' : ''}</span>
+      <span>₹${summary.subtotal.toLocaleString('en-IN')}</span>
+    </div>
+    ${summary.discountApplied ? `
+    <div class="summary-row discount">
+      <span>10% Discount <span class="discount-badge">Total > ₹5000</span></span>
+      <span>-₹${summary.discount.toLocaleString('en-IN')}</span>
+    </div>` : ''}
+    <div class="summary-row total">
+      <span>Total</span>
+      <span>₹${summary.total.toLocaleString('en-IN')}</span>
+    </div>
+    <button class="checkout-btn" onclick="checkout(${summary.total})">Proceed to Checkout →</button>
+  `;
+};
+
+// ─────────────────────────────────────────────
+// SMART FILTER (client-side on loaded products)
+// ─────────────────────────────────────────────
+const applyFilter = () => {
+  const category = document.getElementById('filterCategory').value;
+  const maxPrice = parseFloat(document.getElementById('filterPrice').value) || null;
+
+  const filtered = allProducts.filter(p => {
+    const catMatch = category === 'all' || p.category === category;
+    const priceMatch = !maxPrice || p.price <= maxPrice;
+    return catMatch && priceMatch;
+  });
+
+  document.getElementById('filterStatus').textContent = `${filtered.length} of ${allProducts.length} products`;
+  document.getElementById('catalogCount').textContent = filtered.length;
+  renderProducts(filtered);
+};
+
+// ─────────────────────────────────────────────
+// SORT CART (client-side .sort())
+// ─────────────────────────────────────────────
+const sortCart = async () => {
+  const { ok, data } = await apiFetch('/api/cart');
+  if (!ok) return;
+  const sorted = [...data.cart].sort((a, b) => a.price - b.price);
+  showToast('↑ Sorted by price (low to high)');
+
+  // Re-render with sorted list (visual only — server cart order unchanged)
+  const container = document.getElementById('cartContent');
+  const summary = await getCartTotal();
+  if (!summary) return;
+
+  const itemsHTML = sorted.map(item => `
+    <div class="cart-item">
+      <span class="cart-item-icon">${item.icon}</span>
+      <div class="cart-item-info">
+        <div class="cart-item-name">${item.name}</div>
+        <div class="cart-item-price">₹${item.price.toLocaleString('en-IN')}</div>
+      </div>
+      <button class="remove-btn" onclick="removeFromCart(${item.id})" title="Remove">✕</button>
+    </div>
+  `).join('');
+
+  container.innerHTML = `
+    <div class="cart-items">${itemsHTML}</div>
+    <button class="sort-btn" onclick="sortCart()">↑↓ Sort by price (low → high)</button>
+    <div class="divider"></div>
+    <div class="summary-row muted"><span>${summary.itemCount} item${summary.itemCount > 1 ? 's' : ''}</span><span>₹${summary.subtotal.toLocaleString('en-IN')}</span></div>
+    ${summary.discountApplied ? `<div class="summary-row discount"><span>10% Discount <span class="discount-badge">Total > ₹5000</span></span><span>-₹${summary.discount.toLocaleString('en-IN')}</span></div>` : ''}
+    <div class="summary-row total"><span>Total</span><span>₹${summary.total.toLocaleString('en-IN')}</span></div>
+    <button class="checkout-btn" onclick="checkout(${summary.total})">Proceed to Checkout →</button>
+  `;
+};
+
+// ─────────────────────────────────────────────
+// CHECKOUT
+// ─────────────────────────────────────────────
+const checkout = async (total) => {
+  showToast(`🎉 Order placed! Total: ₹${total.toLocaleString('en-IN')}`);
+  await apiFetch('/api/cart', { method: 'DELETE' });
+  setTimeout(() => renderCart([]), 1200);
+};
+
+// ─────────────────────────────────────────────
+// TOAST
+// ─────────────────────────────────────────────
+let toastTimer;
+const showToast = (msg) => {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+};
+
+const scrollToCart = () => document.getElementById('cartPanel').scrollIntoView({ behavior: 'smooth' });
+
+// ─────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────
+loadProducts();
+renderCart([]);
+</script>
+</body>
+</html>
